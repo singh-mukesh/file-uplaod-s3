@@ -1,0 +1,26 @@
+service: file-upload-service
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ap-south-1
+  environment:
+    BUCKET_NAME: ${self:service}-bucket
+functions:
+  getUploadUrl:
+    handler: src/getUploadUrl.handler
+    events:
+      - http:
+          path: upload-url
+          method: get
+  getFileUrl:
+    handler: src/getFileUrl.handler
+    events:
+      - http:
+          path: file/{key}
+          method: get
+resources:
+  Resources:
+    UploadBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        BucketName: ${self:provider.environment.BUCKET_NAME}
